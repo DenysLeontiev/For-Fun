@@ -1,0 +1,2 @@
+C:\MyGames\GameOfLife\C-Sharp\bin\Release\net10.0\win-x64\publish\C-Sharp.pdb
+C:\MyGames\GameOfLife\C-Sharp\bin\Release\net10.0\win-x64\publish\C-Sharp.exe

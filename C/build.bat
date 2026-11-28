@@ -1,0 +1,1 @@
+gcc main.c -o main.exe -mwindows -I include -L libs -lraylib -lopengl32 -lgdi32 -lwinmm

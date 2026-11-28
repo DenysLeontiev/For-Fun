@@ -1,0 +1,2 @@
+C:\MyGames\GameOfLife\C-Sharp\publish\C-Sharp.exe
+C:\MyGames\GameOfLife\C-Sharp\publish\raylib.dll

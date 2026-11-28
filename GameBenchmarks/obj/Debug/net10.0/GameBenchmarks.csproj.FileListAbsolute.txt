@@ -1,0 +1,14 @@
+C:\MyGames\GameOfLife\GameBenchmarks\bin\Debug\net10.0\GameBenchmarks.exe
+C:\MyGames\GameOfLife\GameBenchmarks\bin\Debug\net10.0\GameBenchmarks.deps.json
+C:\MyGames\GameOfLife\GameBenchmarks\bin\Debug\net10.0\GameBenchmarks.runtimeconfig.json
+C:\MyGames\GameOfLife\GameBenchmarks\bin\Debug\net10.0\GameBenchmarks.dll
+C:\MyGames\GameOfLife\GameBenchmarks\bin\Debug\net10.0\GameBenchmarks.pdb
+C:\MyGames\GameOfLife\GameBenchmarks\obj\Debug\net10.0\GameBenchmarks.GeneratedMSBuildEditorConfig.editorconfig
+C:\MyGames\GameOfLife\GameBenchmarks\obj\Debug\net10.0\GameBenchmarks.AssemblyInfoInputs.cache
+C:\MyGames\GameOfLife\GameBenchmarks\obj\Debug\net10.0\GameBenchmarks.AssemblyInfo.cs
+C:\MyGames\GameOfLife\GameBenchmarks\obj\Debug\net10.0\GameBenchmarks.csproj.CoreCompileInputs.cache
+C:\MyGames\GameOfLife\GameBenchmarks\obj\Debug\net10.0\GameBenchmarks.dll
+C:\MyGames\GameOfLife\GameBenchmarks\obj\Debug\net10.0\refint\GameBenchmarks.dll
+C:\MyGames\GameOfLife\GameBenchmarks\obj\Debug\net10.0\GameBenchmarks.pdb
+C:\MyGames\GameOfLife\GameBenchmarks\obj\Debug\net10.0\GameBenchmarks.genruntimeconfig.cache
+C:\MyGames\GameOfLife\GameBenchmarks\obj\Debug\net10.0\ref\GameBenchmarks.dll
