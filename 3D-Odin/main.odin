@@ -6,8 +6,8 @@ import rl "vendor:raylib"
 
 TITLE :: "Odin | Game Of Life 3D"
 
-SCREEN_WIDTH :: 800
-SCREEN_HEIGHT :: 600
+SCREEN_WIDTH :: 1920
+SCREEN_HEIGHT :: 1080
 
 TARGET_FPS :: 15
 
@@ -18,10 +18,19 @@ COLS :: 50
 ROWS :: 50
 DEPTH :: 50
 
+INITIAL_CAMERA_POSITION: rl.Vector3 : {75, 75, 75}
+INITIAL_CAMERA_TARGET: rl.Vector3 : {25, 25, 25}
+CAMERA_UP: rl.Vector3 : {0, 1, 0}
+CAMERA_FOV :: 45.0
+CAMERA_PROJECTION :: rl.CameraProjection.PERSPECTIVE
+
 grid_a: [COLS * ROWS * DEPTH]bool
 grid_b: [COLS * ROWS * DEPTH]bool
 grid := &grid_a
 nextGrid := &grid_b
+
+generation := 0
+isPaused := false
 
 main :: proc() {
 
@@ -30,18 +39,14 @@ main :: proc() {
 
 	rl.SetTargetFPS(TARGET_FPS)
 
-	cameraPos: rl.Vector3 = {75, 75, 75}
-	cameraTarget: rl.Vector3 = {25, 25, 25}
-	cameraUp: rl.Vector3 = {0, 1, 0}
-	cameraFOV: f32 = 45.0
-	cameraProjection := rl.CameraProjection.PERSPECTIVE
+	fmt.println(rl.IsWindowFullscreen())
 
 	camera: rl.Camera3D
-	camera.position = cameraPos
-	camera.target = cameraTarget
-	camera.up = cameraUp
-	camera.fovy = cameraFOV
-	camera.projection = cameraProjection
+	camera.position = INITIAL_CAMERA_POSITION
+	camera.target = INITIAL_CAMERA_TARGET
+	camera.up = CAMERA_UP
+	camera.fovy = CAMERA_FOV
+	camera.projection = CAMERA_PROJECTION
 
 	// init
 	for z := 0; z < DEPTH; z += 1 {
@@ -58,43 +63,82 @@ main :: proc() {
 		rl.BeginDrawing()
 		rl.ClearBackground(rl.RAYWHITE)
 
+		if rl.IsKeyPressed(.SPACE) {
+			isPaused = !isPaused
+		}
+
+
 		rl.BeginMode3D(camera)
 
-		for z := 0; z < DEPTH; z += 1 {
-			for y := 0; y < ROWS; y += 1 {
-				for x := 0; x < COLS; x += 1 {
-					if grid[idx(x, y, z)] {
-						pos := rl.Vector3{f32(x), f32(y), f32(z)}
-						size := rl.Vector3{CUBE_SIZE, CUBE_SIZE, CUBE_SIZE}
-						rl.DrawCubeV(pos, size, rl.RED)
-						rl.DrawCubeWiresV(pos, size, rl.MAROON)
-					}
-				}
-			}
+		rl.DisableCursor()
+
+
+		drawBorders()
+
+		drawCubes()
+
+		if !isPaused {
+			handleLifecycle()
+
+			grid, nextGrid = nextGrid, grid
+
+			generation += 1
 		}
 
-		for z := 0; z < DEPTH; z += 1 {
-			for y := 0; y < ROWS; y += 1 {
-				for x := 0; x < COLS; x += 1 {
-					neighborsCount := countNeighbors(x, y, z)
-					i := idx(x, y, z)
-					hasLife := grid[i]
-
-					if !hasLife && neighborsCount == 5 {
-						nextGrid[i] = true
-					} else if hasLife && (neighborsCount < 4 || neighborsCount > 5) {
-						nextGrid[i] = false
-					} else {
-						nextGrid[i] = hasLife
-					}
-				}
-			}
-		}
-
-		grid, nextGrid = nextGrid, grid
+		drawGenerationText(generation)
 
 		rl.EndMode3D()
 		rl.EndDrawing()
+	}
+}
+
+drawBorders :: proc() {
+	startPos: rl.Vector3 = {0, 0, 0}
+	rl.DrawCubeWires(
+		startPos,
+		(DEPTH) * CUBE_SIZE,
+		(COLS) * CUBE_SIZE,
+		(ROWS) * CUBE_SIZE,
+		rl.BLACK,
+	)
+}
+
+drawCubes :: proc() {
+	for z := 0; z < DEPTH; z += 1 {
+		for y := 0; y < ROWS; y += 1 {
+			for x := 0; x < COLS; x += 1 {
+				if grid[idx(x, y, z)] {
+					pos := rl.Vector3 {
+						(COLS / 2) - f32(x),
+						(ROWS / 2) - f32(y),
+						(DEPTH / 2) - f32(z),
+					}
+					size := rl.Vector3{CUBE_SIZE, CUBE_SIZE, CUBE_SIZE}
+					rl.DrawCubeV(pos, size, rl.RED)
+					rl.DrawCubeWiresV(pos, size, rl.MAROON)
+				}
+			}
+		}
+	}
+}
+
+handleLifecycle :: proc() {
+	for z := 0; z < DEPTH; z += 1 {
+		for y := 0; y < ROWS; y += 1 {
+			for x := 0; x < COLS; x += 1 {
+				neighborsCount := countNeighbors(x, y, z)
+				i := idx(x, y, z)
+				hasLife := grid[i]
+
+				if !hasLife && neighborsCount == 5 {
+					nextGrid[i] = true
+				} else if hasLife && (neighborsCount < 4 || neighborsCount > 5) {
+					nextGrid[i] = false
+				} else {
+					nextGrid[i] = hasLife
+				}
+			}
+		}
 	}
 }
 
@@ -119,4 +163,26 @@ countNeighbors :: proc(x: int, y: int, z: int) -> (count: int) {
 
 idx :: proc(x, y, z: int) -> int {
 	return z * (COLS * ROWS) + y * COLS + x
+}
+
+drawGenerationText :: proc(generation: int) {
+	text := fmt.ctprintf("Generation: %d", generation)
+
+	fontSize :: 20
+	margin :: 10
+	padding :: 8
+
+	textWidth := rl.MeasureText(text, fontSize)
+
+	panel := rl.Rectangle {
+		x      = f32(rl.GetScreenWidth() - textWidth - padding * 2 - margin),
+		y      = margin,
+		width  = f32(textWidth + padding * 2),
+		height = fontSize + padding * 2,
+	}
+
+	rl.DrawRectangleRounded(panel, 0.3, 8, rl.Fade(rl.BLACK, 0.6))
+	rl.DrawRectangleRoundedLines(panel, 0.3, 8, rl.Fade(rl.WHITE, 0.3))
+
+	rl.DrawText(text, i32(panel.x) + padding, i32(panel.y) + padding, fontSize, rl.RAYWHITE)
 }
